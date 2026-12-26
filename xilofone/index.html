@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Xilossauro</title>
-<meta name="claude:search" content="Xilossauro: jogo de ritmo no estilo Guitar Hero para um xilofone infantil de 8 notas. As notas coloridas descem até as barras e a pessoa toca num xilofone de verdade, que o jogo ouve pelo microfone e marca certo ou errado, ou na tela e no teclado. Cinco dinossauros desenhados chegam para assistir conforme as notas certas. Tem onze músicas, modo que espera a criança acertar e criação de fases com um MP3 da própria pessoa. Rhythm game, xylophone hero, dinosaurs.">
+<meta name="claude:search" content="Xilossauro: jogo de ritmo no estilo Guitar Hero para um xilofone infantil de 8 notas. As notas coloridas descem até as barras e a pessoa toca num xilofone de verdade, que o jogo ouve pelo microfone e marca certo ou errado, ou na tela e no teclado. Cinco dinossauros desenhados chegam para assistir conforme as notas certas. Tem onze músicas, modo que espera a criança acertar e criação de fases a partir de um PDF de notas ou MP3 da própria pessoa. Rhythm game, xylophone hero, dinosaurs.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap">
 <style>
@@ -40,7 +40,7 @@ h2{font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.05}
 .set .btn{flex:1 1 auto}.inst{display:flex;gap:8px;flex:1 1 320px}.inst .seg{flex:1}.inst .btn{flex:none;padding:0 12px;display:grid;place-items:center}
 #mic[aria-pressed=true],#virt[aria-pressed=true]{background:var(--red)}
 #say{flex-basis:100%;font-size:14.5px;line-height:1.3}
-.card{justify-content:center;align-items:center;text-align:center;gap:12px;padding:16px;overflow-y:auto}
+.card{justify-content:safe center;align-items:center;text-align:center;gap:12px;padding:16px;overflow-y:auto}
 .card p{max-width:46ch}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .card .btn{background:#e8f3ef}.card .btn.go{background:var(--red)}
@@ -58,7 +58,7 @@ h2{font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.05}
 #lvl i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:#4fa93a}
 #sw{width:92px;height:34px;border-radius:17px;border:3px solid var(--ink)}
 label{display:grid;gap:2px;font-weight:600;width:min(320px,100%)}
-#rs1{display:grid;gap:10px;justify-items:center;width:100%}input[type=text]{font:inherit;width:100%;height:46px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
+#rec{gap:9px;padding:10px 14px}#rs1{display:grid;gap:9px;justify-items:center;width:100%}input[type=text],textarea{font:inherit;width:min(460px,100%);height:46px;border:3px solid var(--ink);border-radius:14px;padding:0 12px;background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}textarea{height:58px;padding:6px 12px;resize:none}
 .song.new{min-height:52px;background:#fbe3ae}.song.new svg{grid-column:auto;display:block;width:30px;height:30px;margin:0}
 .own{position:relative;display:grid}.own .song{padding-right:58px}.del{position:absolute;right:4px;top:4px;min-width:44px;padding:0 10px;font-weight:700;border-radius:13px}.del.sure{background:var(--red);color:#fff}
 input[type=range]{width:100%;height:32px;accent-color:var(--red)}
@@ -98,10 +98,11 @@ input[type=range]{width:100%;height:32px;accent-color:var(--red)}
 
 <section class="panel card" id="rec" hidden>
   <h2 id="rt">Criar uma fase</h2>
-  <div id="rs1"><label for="rname">Nome da música<input type="text" id="rname" maxlength="40" autocomplete="off" placeholder="Minha música"></label>
-  <span class="row"><button class="btn" id="rfile">Usar um MP3 meu</button><input type="file" id="rmp3" accept="audio/*" hidden></span></div>
+  <div id="rs1"><input type="text" id="rname" maxlength="40" autocomplete="off" placeholder="Nome da música" aria-label="Nome da música">
+  <textarea id="rnotes" rows="2" autocomplete="off" spellcheck="false" placeholder="Notas, se você tiver: 1 - 3 - 5 ou Dó - Mi - Sol" aria-label="Notas da música, opcional"></textarea>
+  <span class="row"><button class="btn" id="rdoc">Abrir PDF</button><button class="btn" id="rfile">Usar meu MP3</button></span><input type="file" id="rmp3" accept="audio/*" hidden><input type="file" id="rpdf" accept=".pdf,.txt,application/pdf,text/plain" hidden></div>
+  <div class="row"><button class="btn go" id="rok">Começar a gravar</button><button class="btn" id="rtap" hidden>Marcar o ritmo</button><button class="btn" id="rno">Cancelar</button></div>
   <p id="rp" role="status"></p>
-  <div class="row"><button class="btn go" id="rok">Começar a gravar</button><button class="btn" id="rno">Cancelar</button></div>
 </section>
 
 <section class="panel card" id="pz" hidden>
@@ -220,7 +221,7 @@ const tapePlay=(buf,at,off)=>{tapeStop();if(off>=buf.duration)return;const n=ac.
 const tapeSync=()=>{if(!G?.buf)return;const raw=ac.currentTime-G.t0;tapePlay(G.buf,G.t0,G.skip+Math.max(0,raw));tape.g.gain.setValueAtTime(.7,Math.max(ac.currentTime,G.t0+G.end-1));tape.g.gain.linearRampToValueAtTime(.0001,Math.max(ac.currentTime+.1,G.t0+G.end+1.5))};
 
 /* ---------- estado do jogo ---------- */
-const rec={on:0,buf:null,file:null,t0:0,id:''};
+const rec={on:0,buf:null,list:null,file:null,t0:0,id:''};
 let scr='menu',G=null,recd=null,wob=Array(8).fill(-9),lit=Array(8).fill(-9),parts=[],pops=[],mal={x:7.4,t:-9},beatT=0,sayT='';
 const say=t=>{sayT=t||'';ui()};
 const show=s=>{scr=s;if(s!=='play'&&s!=='rec')tapeStop();for(const p of['menu','learn','rec','pz','rs'])$(p).hidden=p!==s;$('head').hidden=s==='play'||s==='pz';$('hud').hidden=s!=='play';if(s==='menu'){G=null;list()}ui()};
@@ -240,11 +241,11 @@ const miss=n=>{n.s=2;G.bt=performance.now()/1000;mark(pos(n.d),false);pop(pos(n.
 const good=(n,err)=>{const a=Math.abs(err),tight=G.mode==='wait'?9:1,k=n.e&&G.mode==='wait'?[40,.5,'Isso!']:a<.075*tight?[100,1,'Perfeito!']:a<.14?[60,.7,'Boa!']:[30,.4,'Quase!'];
  n.s=1;const c0=crowd();G.ok++;G.bt=-9;if(crowd()>c0){const D=DINOS[ORDER[c0]];pops.push({say:D.name+' chegou!',x:D.side,u:D.u,a:-1.1})}G.ld=n.d;G.lt=performance.now()/1000;G.hint=-1;mark(pos(n.d),true);G.run++;G.top=Math.max(G.top,G.run);const m=mult();if(m>G.mul)pop(3.5,'×'+m,INK);G.mul=m;G.pts+=k[0]*m;G.w+=k[1];burst(pos(n.d),k[1]===1?14:7);pop(pos(n.d),k[2],INK);hud()};
 // d = grau; m = veio do microfone
-const strike=(d,m,when)=>{const now=performance.now()/1000;wob[d]=lit[d]=now;mal={x:pos(d),t:now};
+const strike=(d,m,when)=>{if(scr==='rec'&&rec.on&&rec.list){if(recd.length>=rec.list.length)return;d=rec.list[recd.length].d}const now=performance.now()/1000;wob[d]=lit[d]=now;mal={x:pos(d),t:now};
  if(!m)ding(d);
  if(scr==='rec'){if(!rec.on){burst(pos(d),5);return}
   const t=rec.buf?ac.currentTime-rec.t0-(ac.outputLatency||0)-(m?mem.lat:0)-mem.off/1000:m?when/1000:now,l=recd.at(-1);if(rec.buf&&t<-.1||l&&t-l.s<.08||recd.length>1500)return;
-  recd.push({d,s:Math.max(0,t)});burst(pos(d),6);$('rt').textContent=recd.length+(recd.length>1?' notas':' nota');return}
+  recd.push({d,s:Math.max(0,t)});burst(pos(d),6);$('rt').textContent=recd.length+(rec.list?' de '+rec.list.length:'')+(recd.length>1?' notas':' nota');if(rec.list&&recd.length===rec.list.length)recEnd();return}
  if(scr!=='play'){burst(pos(d),5);return}
  if(G.t>G.end+.25){G.pts+=50;G.fin++;burst(pos(d),16);hud();return}
  if(G.mode==='wait'){const n=G.notes.find(n=>!n.s);if(n&&n.d===d&&n.t-G.t<.55){good(n,0);if(G.song.ch){const k=Math.floor(n.t/G.spb+.01);backBeat(G.song,k,ac.currentTime)}}else if(n&&n.t-G.t<.55)wrong(d,n);return}
@@ -376,7 +377,7 @@ const xylo=now=>{const{cx,hy,xh,lw}=L,hw=lw*4.05,big=mem.flip!==mem.rev?-1:1; //
  wheel(cx-hw+lw*.4,hy-hl);wheel(cx+hw-lw*.4,hy-hr);wheel(cx-hw+lw*.4,hy+hl);wheel(cx+hw-lw*.4,hy+hr);
  const body=(o,f)=>{x.beginPath();x.moveTo(cx-hw-6,hy-hl+16);x.quadraticCurveTo(cx-hw-4,hy-hl,cx-hw+14,hy-hl);x.lineTo(cx+hw-14,hy-hr);x.quadraticCurveTo(cx+hw+4,hy-hr,cx+hw+6,hy-hr+16);x.lineTo(cx+hw+6,hy+hr-12+o);x.quadraticCurveTo(cx+hw+4,hy+hr+o,cx+hw-14,hy+hr+o);x.lineTo(cx-hw+14,hy+hl+o);x.quadraticCurveTo(cx-hw-4,hy+hl+o,cx-hw-6,hy+hl-12+o);x.closePath();x.fillStyle=f;x.fill()};
  body(xh*.05,'#2b8fc0');x.lineWidth=3;x.strokeStyle=INK;x.stroke();body(0,'#fbfdfd');
- let need=-1;if(scr==='play'&&G.mode==='wait'){const n=G.notes.find(n=>!n.s);if(n&&n.t-G.t<.55)need=n.d}if(scr==='play'&&now-G.ht<.6)need=G.hint;if(scr==='learn')need=toy(learn.i);
+ let need=-1;if(scr==='play'&&G.mode==='wait'){const n=G.notes.find(n=>!n.s);if(n&&n.t-G.t<.55)need=n.d}if(scr==='play'&&now-G.ht<.6)need=G.hint;if(scr==='learn')need=toy(learn.i);if(scr==='rec'&&rec.on&&rec.list)need=rec.list[recd.length]?.d??-1;
  for(let p=0;p<8;p++){const d=pos(p),c=col(d),X=L.x(p),len=xh*lerp(.40,.325,toy(d)/7),r=lw*.43,a=now-wob[d],k=a<.35&&!still?Math.sin(a*60)*Math.exp(-a*11)*5:0;
   if(d===need){const g=.5+.5*Math.sin(now*7);x.beginPath();x.roundRect(X-r-5,hy-len-5,r*2+10,len*2+10,r+5);x.fillStyle=`rgba(242,179,61,${.45+.55*g})`;x.fill()}
   x.fillStyle='rgba(22,41,46,.28)';x.beginPath();x.roundRect(X-r+2,hy-len+6,r*2,len*2,r);x.fill();
@@ -408,14 +409,32 @@ const stars=n=>[0,1,2].map(i=>`<i class="${i<n?'on':''}"></i>`).join('');
 const roll=s=>`<svg viewBox="0 0 200 34" preserveAspectRatio="none" aria-hidden="true">${s.notes.map((n,i)=>{const e=s.notes[i+1]?.b??s.beats;return`<rect x="${(n.b/s.beats*200).toFixed(1)}" y="${30-n.d*4.1}" width="${Math.max(1.2,(e-n.b)/s.beats*200-1).toFixed(1)}" height="4" fill="${col(n.d)}"/>`}).join('')}</svg>`;
 const card=s=>{const b=mem.best[s.id],h=`<button class="song" data-s="${s.id}"><b>${esc(s.name)}</b><span class="stars" aria-label="${b?b.s:0} de 3 estrelas">${stars(b?b.s:0)}</span>${roll(s)}</button>`;return s.own?`<div class="own">${h}<button class="del" data-d="${s.id}" aria-label="Apagar ${esc(s.name)}">✕</button></div>`:h};
 const list=()=>{$('songs').innerHTML=`<button class="song new" data-s="rec"><b>Criar uma fase com a minha música</b><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#d3222f"/><path d="M13 7v12M7 13h12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>`+mem.mines.map(m=>card(own(m))).join('')+SONGS.map(card).join('')};
-const recTip=()=>{$('rp').textContent=rec.buf?'“'+rec.file.name+'” pronto. A música vai tocar e você marca as notas nas barras.'+(mic.on?' Use fone de ouvido, para o microfone ouvir só o xilofone.':''):'Toque uma melodia livre, ou escolha um MP3 seu e marque as notas por cima dele. O arquivo não sai deste aparelho.'};
-const recOpen=()=>{Object.assign(rec,{on:0,buf:null,file:null,id:'m'+Date.now()});recd=[];$('rname').value='';$('rt').textContent='Criar uma fase';$('rs1').hidden=false;$('rok').textContent='Começar a gravar';recTip();show('rec')};
+/* Lê notas escritas: "1 - 3 - 5 (2x) | 4 - 6", "Dó - Mi - Dó (agudo)" ou "C E G". 1 = Dó grave, 8 = Dó agudo. */
+const readNotes=text=>{
+ const nm={do:0,re:1,mi:2,fa:3,sol:4,la:5,si:6},kinds={n:[],s:[],c:[]};
+ for(const raw of text.normalize('NFC').split(/\n+/)){
+  let l=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[•·]/g,' ').replace(/\b(do|c) ?(\(agudo\)|agudo|'|5(?!\d))/g,'do8'),all=1;
+  const m=l.match(/^([^:]*[a-z][^:]*):(?!\d)(.*)$/);if(m){const q=m[1].match(/(\d+) ?x/);all=q?+q[1]:1;l=m[2]}
+  const segs=[];let kind='',bad=!l.trim();
+  for(const sg of l.split('|')){const q=sg.match(/(\d+) ?x\b/),phr=[];
+   const w=sg.replace(/\([^)]*\)/g,' ').replace(/\([^)]*$/,' ').replace(/^[^(]*\)/,' ').replace(/\b\d+ ?x\b/g,' ');
+   for(const part of w.split(/[—–]/)){const ph=[];for(const t of part.split(/[\s,;.\-]+/)){if(!t)continue;const k=/^[1-8]$/.test(t)?'n':t==='do8'||t in nm?'s':/^[a-g]$/.test(t)?'c':'';if(!k||kind&&kind!==k&&t!=='do8'){bad=1;break}kind=kind||k;ph.push(k==='n'?t-1:t==='do8'?7:k==='s'?nm[t]:'cdefgab'.indexOf(t))}if(ph.length)phr.push(ph)}
+   if(phr.length)segs.push({x:q?Math.min(16,+q[1]):1,phr})}
+  if(!bad&&segs.length)kinds[kind].push({raw:raw.replace(/[•·]/g,'').trim(),all:Math.min(16,all),segs})}
+ const size=k=>k.reduce((a,l)=>a+l.segs.reduce((b,g)=>b+g.phr.flat().length,0),0);
+ const best=Object.values(kinds).sort((a,b)=>size(b)-size(a))[0],notes=[];let b=0;
+ for(const l of best)for(let i=0;i<l.all;i++)for(const g of l.segs)for(let j=0;j<g.x;j++)for(const ph of g.phr){for(const d of ph)notes.push({d,b:b++});b+=1}
+ return{notes:notes.slice(0,1500),lines:best.map(l=>l.raw)}};
+const recKind=()=>{const n=readNotes($('rnotes').value).notes;rec.list=n.length>3?n:null;$('rok').textContent=rec.list?(rec.buf?'Marcar o ritmo':'Criar a fase'):'Começar a gravar';$('rtap').hidden=!rec.list||!!rec.buf};
+const recTip=()=>{recKind();$('rp').textContent=rec.list?rec.list.length+' notas lidas. '+(rec.buf?'A música vai tocar: bata em qualquer barra na hora de cada nota.':'O texto não diz o ritmo, então elas saem com tempo igual. Para o ritmo certo, use também o MP3 ou marque você.'):rec.buf?'“'+rec.file.name+'” pronto. A música vai tocar e você marca as notas nas barras.'+(mic.on?' Use fone de ouvido, para o microfone ouvir só o xilofone.':''):'Toque uma melodia livre, ou escolha um MP3 seu e marque as notas por cima dele. O arquivo não sai deste aparelho.'};
+const recOpen=()=>{Object.assign(rec,{on:0,buf:null,file:null,id:'m'+Date.now()});recd=[];$('rname').value=$('rnotes').value='';$('rt').textContent='Criar uma fase';$('rs1').hidden=false;recTip();show('rec')};
 const recEnd=async()=>{
+ $('rtap').hidden=true;
  if(recd.length<4){$('rp').textContent='Marque pelo menos quatro notas.';if(rec.buf&&!tape.src)recReset();return}
  rec.on=0;tapeStop();const z=rec.buf?0:recd[0].s,m={id:rec.id,name:$('rname').value.trim()||'Minha música',audio:rec.buf?1:0,notes:recd.map(n=>({d:n.d,b:+((n.s-z)/.6).toFixed(3)}))};let t='Pronto! “'+m.name+'” virou uma fase, no começo da lista.';
  if(rec.buf){bufs.clear();bufs.set(m.id,rec.buf);try{await idb('readwrite',o=>o.put(rec.file,m.id));t+=' O MP3 toca em No ritmo e Turbo.'}catch(e){t+=' O navegador não deixou guardar o MP3, então ele só toca enquanto esta página estiver aberta.'}}
  mem.mines.unshift(m);save();show('menu');say(t);$('songs').scrollTop=0};
-const recReset=()=>{rec.on=0;tapeStop();recd=[];$('rok').textContent='Começar a gravar'};
+const recReset=()=>{rec.on=0;tapeStop();recd=[];$('rok').textContent='Gravar de novo'};
 const ui=()=>{$('modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<button data-m="${k}" aria-pressed="${k===mem.mode}">${m[0]}</button>`).join('');
  $('relearn').hidden=!mic.on;$('mic').setAttribute('aria-pressed',mic.on);$('virt').setAttribute('aria-pressed',!mic.on);$('say').textContent=sayT||MODES[mem.mode][2]};
 $('modes').onclick=e=>{const m=e.target.dataset.m;if(m){mem.mode=m;save();say()}};
@@ -435,9 +454,20 @@ $('rfile').onclick=()=>$('rmp3').click();
 $('rmp3').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;audio();$('rp').textContent='Abrindo o arquivo…';
  try{if(f.size>4e7)throw 0;rec.buf=await ac.decodeAudioData(await f.arrayBuffer());rec.file=f;if(!$('rname').value)$('rname').value=f.name.replace(/\.[^.]+$/,'').slice(0,40);recTip()}
  catch(x){rec.buf=rec.file=null;$('rp').textContent=f.size>4e7?'Esse arquivo passa de 40 MB. Escolha um menor.':'Não consegui abrir esse arquivo. Tente um MP3 ou WAV.'}};
-$('rok').onclick=()=>{if(rec.on)return recEnd();audio();recd=[];rec.on=1;$('rs1').hidden=true;$('rok').textContent='Pronto';$('rt').textContent='Gravando';
- if(rec.buf){rec.t0=ac.currentTime+2.4;for(let i=0;i<3;i++)tone(mic.on?180:660,rec.t0-2.4+i*.8,.25,.12);tapePlay(rec.buf,rec.t0,0);const n=tape.src;n.onended=()=>{if(tape.src===n&&rec.on){tape.src=null;recEnd()}};$('rp').textContent='A música começa depois de três toques. Bata nas barras junto com ela. Para parar antes do fim, toque em Pronto.'}
- else $('rp').textContent='A gravação começa na primeira nota. Quando acabar, toque em Pronto.'};
+$('rnotes').oninput=recTip;$('rdoc').onclick=()=>$('rpdf').click();
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const pdfText=async f=>{if(!window.pdfjsLib)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=PDFJS+'pdf.min.js';e.onload=ok;e.onerror=()=>{e.remove();no('net')};document.head.append(e)});
+ pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';
+ for(let i=1;i<=Math.min(d.numPages,20);i++){let y=null;for(const it of(await(await d.getPage(i)).getTextContent()).items){if(!it.str)continue;const Y=it.transform[5];if(y!==null&&Math.abs(Y-y)>4)t+='\n';y=Y;t+=it.str+' '}t+='\n'}return t};
+$('rpdf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('rp').textContent='Lendo as notas…';
+ try{const q=readNotes(/\.pdf$/i.test(f.name)||f.type==='application/pdf'?await pdfText(f):await f.text());if(q.notes.length<4){$('rp').textContent='Não achei notas nesse arquivo. Se for uma foto ou partitura, escreva as notas no campo.';return}
+  $('rnotes').value=q.lines.join('\n');if(!$('rname').value)$('rname').value=f.name.replace(/\.[^.]+$/,'').replace(/_+/g,' ').slice(0,40);recTip()}
+ catch(x){$('rp').textContent='Não consegui abrir esse arquivo. Copie as notas dele e cole no campo.'}};
+$('rtap').onclick=()=>recGo();
+$('rok').onclick=()=>{if(rec.on)return recEnd();if(!recd.length&&!$('rs1').hidden)recKind();if(rec.list&&!rec.buf&&!$('rs1').hidden){recd=rec.list.map(n=>({d:n.d,s:n.b*.6}));return recEnd()}recGo()};
+const recGo=()=>{audio();$('rtap').hidden=true;recd=[];rec.on=1;$('rs1').hidden=true;$('rok').textContent='Pronto';$('rt').textContent='Gravando';
+ if(rec.buf){rec.t0=ac.currentTime+2.4;for(let i=0;i<3;i++)tone(mic.on?180:660,rec.t0-2.4+i*.8,.25,.12);tapePlay(rec.buf,rec.t0,0);const n=tape.src;n.onended=()=>{if(tape.src===n&&rec.on){tape.src=null;recEnd()}};$('rp').textContent='A música começa depois de três toques. '+(rec.list?'Bata em qualquer barra na hora de cada nota: o jogo já sabe qual é.':'Bata nas barras junto com ela.')+' Para parar antes do fim, toque em Pronto.'}
+ else $('rp').textContent='A gravação começa na primeira nota.'+(rec.list?' Bata em qualquer barra no ritmo da música: o jogo já sabe qual é a nota.':'')+' Quando acabar, toque em Pronto.'};
 $('rno').onclick=()=>{recReset();show('menu')};
 $('pause').onclick=pause;$('res').onclick=resume;$('quit').onclick=$('home').onclick=()=>{show('menu');say()};$('again').onclick=$('again2').onclick=()=>start(G.song);
 const offv=()=>$('offv').textContent=mem.off+' ms';$('off').value=mem.off;offv();$('off').oninput=e=>{mem.off=+e.target.value;offv();save()};
@@ -449,7 +479,7 @@ const tap=p=>{if(scr==='pz'||scr==='learn')return;strike(pos(p),false)};
 cv.onpointerdown=e=>{const p=laneAt(e);if(p>=0){hold.set(e.pointerId,p);tap(p)}};
 addEventListener('pointermove',e=>{if(!hold.has(e.pointerId))return;const p=laneAt(e);if(p>=0&&p!==hold.get(e.pointerId)){hold.set(e.pointerId,p);tap(p)}});
 for(const v of['pointerup','pointercancel'])addEventListener(v,e=>hold.delete(e.pointerId));
-addEventListener('keydown',e=>{if(e.target.type==='text'||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();let p='12345678'.indexOf(k);if(p<0)p='asdfghjk'.indexOf(k);
+addEventListener('keydown',e=>{if(/^text/.test(e.target.type)||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();let p='12345678'.indexOf(k);if(p<0)p='asdfghjk'.indexOf(k);
  if(p>=0&&k.length===1){tap(p);return}if(k==='escape'){if(scr==='play')pause();else if(scr==='pz')resume()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 addEventListener('resize',size);
